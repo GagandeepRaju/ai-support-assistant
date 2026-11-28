@@ -1,0 +1,33 @@
+# Run the whole app locally:  docker compose up --build
+# Then open http://localhost:3000
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/portfolio
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # PostgreSQL. The app keeps its tables in the "support" schema, so this
+  # database can be shared with other projects.
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: portfolio
+    ports:
+      - "5432:5432"
+    volumes:
+      - support-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portfolio"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  support-db:

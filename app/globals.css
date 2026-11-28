@@ -1,0 +1,629 @@
+/*
+  Design notes
+  - Green is Larkspur's own color and belongs to the assistant.
+  - Amber means "a person": the hand-off note, the support team's messages and
+    the "Needs a person" status. It appears nowhere else, so a hand-off is
+    visible at a glance on both the customer side and the agent side.
+*/
+
+:root {
+  --paper: #f4f7f5;
+  --surface: #ffffff;
+  --ink: #10231c;
+  --muted: #5a6b64;
+  --pine: #1f6f54;
+  --leaf: #ddefe6;
+  --amber: #f2b84b;
+  --amber-tint: #fcf1d8;
+  --rule: #d3ded8;
+  --danger: #a3261e;
+  --focus: #0b57d0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Figtree Variable", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--pine);
+  text-underline-offset: 0.18em;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Shared pieces ------------------------------------------------------ */
+
+.site-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1.25rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand span {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tag {
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.page-error,
+.chat-error {
+  color: var(--danger);
+}
+
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-ai {
+  background: var(--leaf);
+  color: var(--pine);
+}
+
+.status-needs_human {
+  background: var(--amber);
+}
+
+.status-resolved {
+  background: #e7ebe9;
+  color: var(--muted);
+}
+
+/* ---- Help center -------------------------------------------------------- */
+
+.help {
+  max-width: 46rem;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3rem) 6rem;
+}
+
+.help h1 {
+  max-width: 16ch;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+}
+
+.lead {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.demo-note {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--pine);
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+
+.help h2 {
+  margin-top: 3rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.articles {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--ink);
+}
+
+.articles li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.articles summary {
+  padding: 0.9rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.articles details {
+  scroll-margin-top: 1rem;
+}
+
+.articles details p {
+  max-width: 38rem;
+  margin-bottom: 0.9rem;
+  color: var(--muted);
+}
+
+/* ---- Chat widget -------------------------------------------------------- */
+
+.chat-launcher {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.8rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pine);
+  color: #fff;
+  font-weight: 650;
+  box-shadow: 0 10px 30px rgb(16 35 28 / 0.25);
+}
+
+.chat {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  width: 24rem;
+  height: min(38rem, calc(100dvh - 3rem));
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgb(16 35 28 / 0.2);
+}
+
+.chat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--pine);
+  color: #fff;
+}
+
+.chat-head h2 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.chat-head p {
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+.chat-head-actions {
+  display: flex;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.chat-head-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}
+
+.chat-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.chat-empty p {
+  color: var(--muted);
+}
+
+.chat-empty ul {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.chat-empty button {
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.chat-empty button:hover {
+  border-color: var(--pine);
+}
+
+.bubble {
+  max-width: 88%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: var(--leaf);
+}
+
+.bubble-who {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bubble-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bubble-sources {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+}
+
+.bubble-visitor {
+  align-self: flex-end;
+  background: var(--pine);
+  color: #fff;
+}
+
+.bubble-visitor .bubble-who {
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* A person, not the assistant: amber. */
+.bubble-agent {
+  border-left: 4px solid var(--amber);
+  background: var(--amber-tint);
+}
+
+.typing {
+  color: var(--muted);
+}
+
+.chat-handoff {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--amber);
+  border-radius: 10px;
+  background: var(--amber-tint);
+  font-size: 0.875rem;
+}
+
+.chat-error {
+  font-size: 0.875rem;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.chat-form button,
+.reply button,
+.form-actions button {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--pine);
+  border-radius: 10px;
+  background: var(--pine);
+  color: #fff;
+  font-weight: 650;
+}
+
+/* ---- Agent dashboard ---------------------------------------------------- */
+
+.dash {
+  padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 4rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tabs button {
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--pine);
+  color: var(--ink);
+}
+
+.empty {
+  max-width: 34rem;
+  padding-top: 3rem;
+}
+
+.empty h1,
+.article-form h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.empty p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+
+.inbox-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.inbox-list button {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.inbox-list button[aria-current="true"] {
+  border-color: var(--ink);
+}
+
+.inbox-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.transcript {
+  max-width: 44rem;
+  padding: 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.transcript-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.transcript-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.transcript-actions button,
+button.quiet {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.transcript-actions button:hover,
+button.quiet:hover {
+  border-color: var(--ink);
+}
+
+.handoff-reason {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 4px solid var(--amber);
+  background: var(--amber-tint);
+}
+
+.transcript-messages {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.line {
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--rule);
+}
+
+.line-assistant {
+  border-left-color: var(--pine);
+}
+
+.line-agent {
+  border-left-color: var(--amber);
+}
+
+.line-who {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.line-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line-sources {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.reply,
+.article-form {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.reply {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.reply label,
+.article-form label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.reply textarea,
+.article-form input,
+.article-form textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+  resize: vertical;
+}
+
+.articles-admin {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+  gap: 3rem;
+  margin-top: 1.5rem;
+  align-items: start;
+}
+
+.article-form p {
+  color: var(--muted);
+}
+
+.form-actions,
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.article-list {
+  max-width: 34rem;
+  border-top: 1px solid var(--ink);
+}
+
+.article-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ---- Small screens ------------------------------------------------------ */
+
+@media (max-width: 760px) {
+  .chat {
+    inset: 0;
+    width: auto;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .inbox,
+  .articles-admin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
