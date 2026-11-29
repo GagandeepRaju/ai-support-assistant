@@ -140,7 +140,12 @@ async function answer(
     send({ type: "text", text: separator + HANDOFF_MESSAGE });
     reply = reply.trim() + separator + HANDOFF_MESSAGE;
   }
-  reply = reply.trim() || "Sorry, I couldn't write a reply. Please try again.";
+  if (!reply.trim()) {
+    // Claude returned no text, for example when it ran out of tokens.
+    reply = "Sorry, I couldn't write a reply to that. Please try asking again.";
+    send({ type: "text", text: reply });
+  }
+  reply = reply.trim();
   if (sources.length) send({ type: "sources", sources });
   await addMessage(conversationId, "assistant", reply, sources);
   if (handoffReason) {

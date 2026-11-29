@@ -10,7 +10,9 @@ export const config = {
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-haiku-5-5",
   // Only set in tests, to point the SDK at a local stand-in for the API.
   anthropicBaseUrl: process.env.ANTHROPIC_BASE_URL || undefined,
-  maxAnswerTokens: number("MAX_ANSWER_TOKENS", 600),
+  // An upper bound, not a target. It has to leave room for the model's
+  // reasoning as well as the reply: 600 cut live answers off mid-sentence.
+  maxAnswerTokens: number("MAX_ANSWER_TOKENS", 2000),
 
   databaseUrl:
     process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/portfolio",
