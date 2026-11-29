@@ -1,4 +1,5 @@
 /** Small helpers shared by the API routes. */
+import { isAgentCookie } from "./auth.ts";
 import { config } from "./config.ts";
 
 const SESSION_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -18,6 +19,23 @@ export function sessionOf(request: Request): string {
   const session = request.headers.get("x-session-id") ?? "";
   if (!SESSION_ID.test(session)) throw new HttpError(400, "Missing or invalid X-Session-Id header.");
   return session;
+}
+
+/**
+ * True when the request may act as an agent. With no team password set, the
+ * app is a public demo and every visitor is a guest agent.
+ */
+export function isAgent(request: Request): boolean {
+  if (!config.agentPassword) return true;
+  return isAgentCookie(request.headers.get("cookie"), config.agentPassword);
+}
+
+/**
+ * Whose conversations a dashboard request may see: every customer's for an
+ * agent (null), otherwise only the ones started in the visitor's own browser.
+ */
+export function scopeOf(request: Request): string | null {
+  return isAgent(request) ? null : sessionOf(request);
 }
 
 export function uuidOf(value: string): string {
@@ -73,3 +91,7 @@ export class RateLimiter {
 
 const globals = globalThis as unknown as { supportLimiter?: RateLimiter };
 export const messageLimiter = (globals.supportLimiter ??= new RateLimiter(config.messagesPerHour));
+// Slows down password guessing on the team sign-in.
+export const loginLimiter = ((
+  globalThis as unknown as { supportLoginLimiter?: RateLimiter }
+).supportLoginLimiter ??= new RateLimiter(10));

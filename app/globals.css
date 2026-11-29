@@ -395,6 +395,39 @@ button:disabled {
   padding: 1.5rem clamp(1.25rem, 4vw, 3rem) 4rem;
 }
 
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  max-width: 60rem;
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+
+/* A person is signed in: amber, like everything else that means "a person". */
+.team-in {
+  justify-content: space-between;
+  border-color: var(--amber);
+  background: var(--amber-tint);
+}
+
+.team-fields {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.team input {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
 .tabs {
   display: flex;
   gap: 1.5rem;

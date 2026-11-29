@@ -59,7 +59,7 @@ function store(key: string, value: string | null) {
 
 let session: string | undefined;
 
-/** A random id that gives each browser its own private sandbox. */
+/** A random id that gives each browser its own customer identity. */
 export function sessionId(): string {
   session ??= stored("support-session") ?? crypto.randomUUID();
   store("support-session", session);

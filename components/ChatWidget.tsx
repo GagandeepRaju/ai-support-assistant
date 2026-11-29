@@ -179,8 +179,8 @@ export function ChatWidget() {
         ))}
         {status === "needs_human" && !busy && (
           <p className="chat-handoff">
-            This conversation is with the support team. In this demo, you play the team: open
-            the <a href={`${BASE}/dashboard`}>agent dashboard</a> to reply.
+            This conversation is with the support team. In this demo anyone can be the team:
+            open the <a href={`${BASE}/dashboard`}>agent dashboard</a> in any browser to reply.
           </p>
         )}
         {error && (

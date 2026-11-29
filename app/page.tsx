@@ -46,10 +46,11 @@ export default function HelpCenter() {
           help, it hands the conversation to a person.
         </p>
         <p className="demo-note">
-          This is a portfolio demo for a fictional company. You play both sides: ask a question
-          here as a customer, then open the <Link href="/dashboard">agent dashboard</Link> to
-          read and answer conversations as the support team. Your data is private to this
-          browser and deleted after 24 hours.
+          This is a public portfolio demo for a fictional company. Ask a question here as a
+          customer, then open the <Link href="/dashboard">agent dashboard</Link> in any browser
+          or on any device to answer as a guest agent. Chats can be read by other visitors in
+          that dashboard, so don't share personal information. Everything is deleted after 24
+          hours.
         </p>
 
         <h2>Help articles</h2>

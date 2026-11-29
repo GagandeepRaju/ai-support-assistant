@@ -14,6 +14,10 @@ export const config = {
   // reasoning as well as the reply: 600 cut live answers off mid-sentence.
   maxAnswerTokens: number("MAX_ANSWER_TOKENS", 2000),
 
+  // Team password for the agent dashboard. Empty turns team sign-in off.
+  agentPassword: process.env.AGENT_PASSWORD ?? "",
+  basePath: process.env.BASE_PATH ?? "",
+
   databaseUrl:
     process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/portfolio",
   // The app keeps its tables in its own schema, so the database can be shared.

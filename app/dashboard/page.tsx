@@ -17,6 +17,8 @@ const message = (cause: unknown) =>
 /** The support team's side: read conversations, reply, and manage articles. */
 export default function Dashboard() {
   const [tab, setTab] = useState<"conversations" | "articles">("conversations");
+  // Changing this remounts the conversation list after signing in or out.
+  const [view, setView] = useState(0);
 
   return (
     <>
@@ -27,6 +29,7 @@ export default function Dashboard() {
         <Link href="/">Help center</Link>
       </header>
       <main className="dash">
+        <TeamSignIn onChange={() => setView((v) => v + 1)} />
         <div className="tabs" role="tablist">
           <button
             type="button"
@@ -45,9 +48,97 @@ export default function Dashboard() {
             Help articles
           </button>
         </div>
-        {tab === "conversations" ? <Conversations /> : <Articles />}
+        {tab === "conversations" ? <Conversations key={view} /> : <Articles />}
       </main>
     </>
+  );
+}
+
+/**
+ * Who is using the dashboard. By default this is a public demo: every visitor
+ * is a guest agent and sees all customers' conversations, whichever browser
+ * they were started in. If the server sets a team password, the dashboard
+ * asks for it and shows only this browser's conversations until then.
+ */
+function TeamSignIn({ onChange }: { onChange: () => void }) {
+  const [state, setState] = useState<{ available: boolean; signedIn: boolean } | null>(null);
+  const guest = state !== null && !state.available;
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<{ available: boolean; signedIn: boolean }>("/api/agent")
+      .then(setState)
+      .catch(() => setState({ available: false, signedIn: false }));
+  }, []);
+
+  async function signIn(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    try {
+      await api("/api/agent", "POST", { password });
+      setPassword("");
+      setState({ available: true, signedIn: true });
+      onChange();
+    } catch (cause) {
+      setError(message(cause));
+    }
+  }
+
+  async function signOut() {
+    await api("/api/agent", "DELETE").catch(() => null);
+    setState({ available: true, signedIn: false });
+    onChange();
+  }
+
+  if (!state) return null;
+  if (guest) {
+    return (
+      <p className="team team-in">
+        <span>
+          <strong>You are a guest agent.</strong> This public demo shows conversations from
+          every visitor, on any browser or device. They are deleted after 24 hours.
+        </span>
+      </p>
+    );
+  }
+  if (state.signedIn) {
+    return (
+      <p className="team team-in">
+        <span>
+          <strong>Signed in as the support team.</strong> You see every customer's conversations.
+        </span>
+        <button type="button" className="quiet" onClick={signOut}>
+          Sign out
+        </button>
+      </p>
+    );
+  }
+  return (
+    <form className="team" onSubmit={signIn}>
+      <label htmlFor="team-password">
+        <strong>Support team sign-in.</strong> Without it you see only conversations started in
+        this browser.
+      </label>
+      <span className="team-fields">
+        <input
+          id="team-password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Team password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <button type="submit" className="quiet" disabled={!password}>
+          Sign in
+        </button>
+      </span>
+      {error && (
+        <span className="page-error" role="alert">
+          {error}
+        </span>
+      )}
+    </form>
   );
 }
 
@@ -104,8 +195,9 @@ function Conversations() {
       <div className="empty">
         <h1>No conversations yet</h1>
         <p>
-          Open the <Link href="/">help center</Link> and ask the assistant something. Try "I'd
-          like to talk to a person" to see a hand-off arrive here.
+          Open the <Link href="/">help center</Link>, in this browser or any other, and ask
+          the assistant something. Try "I'd like to talk to a person" to see a hand-off arrive
+          here.
         </p>
       </div>
     );

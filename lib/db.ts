@@ -248,11 +248,16 @@ export async function createConversation(session: string): Promise<Conversation>
   return result.rows[0];
 }
 
-export async function getConversation(session: string, id: string): Promise<Conversation | null> {
+/** `scope` is a visitor's session id, or null for an agent who sees everything. */
+export async function getConversation(
+  scope: string | null,
+  id: string,
+): Promise<Conversation | null> {
   const pool = await db();
   const found = await pool.query(
-    `SELECT ${CONVERSATION_COLUMNS} FROM ${S}.conversations WHERE id = $2 AND session_id = $1`,
-    [session, id],
+    `SELECT ${CONVERSATION_COLUMNS} FROM ${S}.conversations
+     WHERE id = $2 AND ($1::text IS NULL OR session_id = $1)`,
+    [scope, id],
   );
   if (!found.rows[0]) return null;
   const messages = await pool.query(
@@ -263,7 +268,7 @@ export async function getConversation(session: string, id: string): Promise<Conv
 }
 
 /** Conversations that need a person first, then the most recent. */
-export async function listConversations(session: string): Promise<Conversation[]> {
+export async function listConversations(scope: string | null): Promise<Conversation[]> {
   const pool = await db();
   const result = await pool.query(
     `SELECT ${CONVERSATION_COLUMNS},
@@ -271,9 +276,11 @@ export async function listConversations(session: string): Promise<Conversation[]
         WHERE m.conversation_id = c.id AND m.role = 'visitor'
         ORDER BY m.id LIMIT 1) AS preview
      FROM ${S}.conversations c
-     WHERE session_id = $1 AND EXISTS (SELECT 1 FROM ${S}.messages m WHERE m.conversation_id = c.id)
-     ORDER BY (status = 'needs_human') DESC, updated_at DESC`,
-    [session],
+     WHERE ($1::text IS NULL OR session_id = $1)
+       AND EXISTS (SELECT 1 FROM ${S}.messages m WHERE m.conversation_id = c.id)
+     ORDER BY (status = 'needs_human') DESC, updated_at DESC
+     LIMIT 200`,
+    [scope],
   );
   return result.rows;
 }
@@ -297,7 +304,7 @@ export async function addMessage(
 }
 
 export async function setStatus(
-  session: string,
+  scope: string | null,
   id: string,
   status: Status,
   handoffReason?: string,
@@ -306,8 +313,8 @@ export async function setStatus(
   const result = await pool.query(
     `UPDATE ${S}.conversations
      SET status = $3, handoff_reason = COALESCE($4, handoff_reason), updated_at = now()
-     WHERE id = $2 AND session_id = $1`,
-    [session, id, status, handoffReason ?? null],
+     WHERE id = $2 AND ($1::text IS NULL OR session_id = $1)`,
+    [scope, id, status, handoffReason ?? null],
   );
   return (result.rowCount ?? 0) > 0;
 }

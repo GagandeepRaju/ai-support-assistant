@@ -6,8 +6,8 @@ when it can't help. Includes the agent dashboard where the support team reads
 conversations, replies, and manages the articles. Built with Next.js,
 PostgreSQL and Claude.
 
-**Live demo:** <https://gagan.mmigm.com/support> (a fictional company; you play
-both the customer and the support team)
+**Live demo:** <https://gagan.mmigm.com/support> (a fictional company; chat as
+a customer, then answer as a guest agent from any browser)
 
 ## Features
 
@@ -23,8 +23,14 @@ both the customer and the support team)
   same chat window.
 - **Editable knowledge.** Add or edit help articles in the dashboard and the
   assistant answers from them straight away. No retraining or re-indexing step.
-- **Demo-safe.** Each visitor gets a private sandbox. Their conversations and
-  articles are deleted after 24 hours, and messages are rate-limited.
+- **Demo-safe.** Conversations and visitor-written articles are deleted after
+  24 hours, and messages are rate-limited per visitor.
+- **Guest agent for the demo.** The customer and the agent are never on the
+  same browser in real use, so the dashboard shows every visitor's
+  conversations from any browser or device. In the public demo anyone can be a
+  guest agent, and the help center says so.
+- **Optional team password.** Setting `AGENT_PASSWORD` turns the open
+  dashboard into a signed-in one.
 
 ## How it works
 
@@ -57,7 +63,7 @@ flowchart LR
 | LLM | Claude (Anthropic API): streaming and tool use |
 | Database | PostgreSQL: full-text search, one schema, shareable database |
 | Packaging | Docker (standalone Next.js server), Docker Compose |
-| Quality | Node test runner (12 tests), GitHub Actions CI |
+| Quality | Node test runner (16 tests), GitHub Actions CI |
 
 ## Run it locally
 
@@ -96,6 +102,7 @@ npm run build     # type-check and production build
 | `DB_SCHEMA` | `support` | Schema that holds the app's tables. |
 | `RETENTION_HOURS` | `24` | Visitor data is deleted after this many hours. `0` keeps it. |
 | `MESSAGES_PER_HOUR` | `30` | Chat messages per visitor per hour. |
+| `AGENT_PASSWORD` | empty | Empty: public demo, everyone is a guest agent. Set: agents must sign in to see all conversations. |
 | `BASE_PATH` | empty | Path prefix such as `/support`. Set at build time and at run time. |
 
 ## Project structure
@@ -141,8 +148,9 @@ tests/                     Unit tests for answer.ts and http.ts
 
 ## Limitations and next steps
 
-- The dashboard has no login. In this demo each visitor is their own support
-  team; a real deployment needs agent accounts and roles.
+- The public demo has an open dashboard, so chats are visible to other
+  visitors. A real deployment needs individual agent accounts, roles and an
+  audit trail; the optional team password is only a first step.
 - The widget polls every four seconds for agent replies. WebSockets or
   server-sent events would make that instant.
 - Search is keyword-based. For a large or multilingual knowledge base, add
