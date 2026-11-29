@@ -42,10 +42,9 @@ flowchart LR
 1. **Retrieve.** The question is searched against the help articles with
    PostgreSQL full-text search (stemming, stop words, title weighted above
    body, ranked by cover density). The best four articles are kept.
-2. **Answer.** The articles go to Claude as
-   [search result blocks](https://platform.claude.com/docs/en/build-with-claude/search-results)
-   with citations enabled, one block per sentence. Claude answers in its own
-   words and the API reports which articles it cited.
+2. **Answer.** The articles go to Claude numbered, with the question. Claude
+   answers in its own words and ends with a line naming the articles it used,
+   which the server reads, removes from the reply and turns into source links.
 3. **Or hand off.** Claude is given one tool, `hand_off_to_human`. Calling it
    flags the conversation for the support team, with the reason Claude gave.
    From then on the assistant stays out and the agent's replies go to the chat.
@@ -55,10 +54,10 @@ flowchart LR
 | Layer | Technology |
 | --- | --- |
 | App | Next.js 16 (App Router), React 19, TypeScript |
-| LLM | Claude (Anthropic API): streaming, citations, tool use |
+| LLM | Claude (Anthropic API): streaming and tool use |
 | Database | PostgreSQL: full-text search, one schema, shareable database |
 | Packaging | Docker (standalone Next.js server), Docker Compose |
-| Quality | Node test runner (15 tests), GitHub Actions CI |
+| Quality | Node test runner (12 tests), GitHub Actions CI |
 
 ## Run it locally
 
@@ -83,7 +82,7 @@ npm run dev
 ### Tests
 
 ```bash
-npm test          # stream handling, hand-off, history, validation, rate limiting
+npm test          # stream handling, sources, hand-off, history, validation, rate limiting
 npm run build     # type-check and production build
 ```
 
@@ -127,11 +126,14 @@ tests/                     Unit tests for answer.ts and http.ts
   search handles that without a second model to host, and new articles are
   searchable the moment they are saved.
 - **Stream handling is a pure function.** `foldAnswer` turns Messages API
-  events into reply text, cited articles and a hand-off, with no network or
+  events into reply text, source articles and a hand-off, with no network or
   database code, so every branch is unit-tested with plain objects.
-- **Repeated quotations are dropped.** Claude tends to cite by stating a point
-  and then repeating the article text word for word. The handler detects that
-  repeat as it streams and drops it while keeping the citation.
+- **Sources come from a marker line, not the citations API.** With API
+  citations switched on, live replies quoted article text word for word inside
+  otherwise paraphrased sentences, which read badly in a chat. Article-level
+  sources need less: Claude ends its reply with `SOURCES: 1, 3`, and the stream
+  handler hides that line while streaming and ignores numbers that were not
+  among the retrieved articles.
 - **A person's reply never goes through the model.** Agent messages are stored
   and shown as written.
 - **Articles and customer messages are treated as untrusted.** The system

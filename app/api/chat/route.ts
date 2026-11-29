@@ -2,13 +2,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import {
   SYSTEM_PROMPT,
   buildHistory,
-  buildSearchResults,
-  citableUnits,
+  buildUserMessage,
   foldAnswer,
   handoffTool,
   type Passage,
   type StreamEvent,
-  tidy,
 } from "@/lib/answer";
 import { config } from "@/lib/config";
 import {
@@ -31,6 +29,7 @@ const WAITING_MESSAGE = "Thanks. Your message has been added for the support tea
 /**
  * Add a visitor message and stream the reply as server-sent events:
  *   conversation {id}  -> text {text}* -> sources {sources} -> done {status}
+ * Sources are the articles Claude says it used, read from its reply.
  * A conversation that has been handed to a person gets no AI reply.
  */
 export function POST(request: Request) {
@@ -102,7 +101,7 @@ async function answer(
   const passages: Passage[] = articles.map((article) => ({
     id: article.id,
     title: article.title,
-    paragraphs: citableUnits(article.body),
+    body: article.body,
   }));
 
   const client = new Anthropic({
@@ -116,17 +115,14 @@ async function answer(
     tools: [handoffTool],
     messages: [
       ...buildHistory(history),
-      {
-        role: "user",
-        content: [...buildSearchResults(passages), { type: "text", text: question }],
-      },
+      { role: "user", content: buildUserMessage(passages, question) },
     ],
   });
 
   let reply = "";
   let handoffReason: string | null = null;
   let sources: Source[] = [];
-  for await (const event of foldAnswer(stream as AsyncIterable<StreamEvent>, passages)) {
+  for await (const event of foldAnswer(stream as AsyncIterable<StreamEvent>, passages.length)) {
     if (event.type === "text") {
       reply += event.text;
       send(event);
@@ -147,7 +143,7 @@ async function answer(
     reply = "Sorry, I couldn't write a reply to that. Please try asking again.";
     send({ type: "text", text: reply });
   }
-  reply = tidy(reply);
+  reply = reply.trim();
   if (sources.length) send({ type: "sources", sources });
   await addMessage(conversationId, "assistant", reply, sources);
   if (handoffReason) {
