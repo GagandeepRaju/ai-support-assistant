@@ -44,7 +44,7 @@ flowchart LR
    body, ranked by cover density). The best four articles are kept.
 2. **Answer.** The articles go to Claude as
    [search result blocks](https://platform.claude.com/docs/en/build-with-claude/search-results)
-   with citations enabled, one block per paragraph. Claude answers in its own
+   with citations enabled, one block per sentence. Claude answers in its own
    words and the API reports which articles it cited.
 3. **Or hand off.** Claude is given one tool, `hand_off_to_human`. Calling it
    flags the conversation for the support team, with the reason Claude gave.
@@ -58,7 +58,7 @@ flowchart LR
 | LLM | Claude (Anthropic API): streaming, citations, tool use |
 | Database | PostgreSQL: full-text search, one schema, shareable database |
 | Packaging | Docker (standalone Next.js server), Docker Compose |
-| Quality | Node test runner (13 tests), GitHub Actions CI |
+| Quality | Node test runner (15 tests), GitHub Actions CI |
 
 ## Run it locally
 

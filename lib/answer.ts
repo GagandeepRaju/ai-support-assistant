@@ -39,7 +39,25 @@ export const handoffTool = {
 export interface Passage {
   id: string;
   title: string;
-  paragraphs: string[];
+  paragraphs: string[]; // the citable units, see citableUnits()
+}
+
+/**
+ * Split an article into the units Claude can cite: its sentences. Claude
+ * cites whole blocks and tends to quote what it cites, so sentence-sized
+ * blocks keep each quotation short and exactly matchable.
+ */
+export function citableUnits(body: string): string[] {
+  return body
+    .split(/\n\s*\n/)
+    .flatMap((paragraph) => paragraph.trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/))
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
+}
+
+/** Tidy the gaps left where a repeated quotation was dropped. */
+export function tidy(text: string): string {
+  return text.replace(/[ \t]{2,}/g, " ").replace(/ +\n/g, "\n").trim();
 }
 
 export function buildSearchResults(passages: Passage[]) {

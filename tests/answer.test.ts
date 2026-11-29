@@ -4,7 +4,9 @@ import {
   HANDOFF_TOOL,
   buildHistory,
   buildSearchResults,
+  citableUnits,
   foldAnswer,
+  tidy,
   type AnswerEvent,
   type Passage,
   type StreamEvent,
@@ -169,4 +171,18 @@ test("history alternates roles, merging agent and assistant turns", () => {
     { role: "user", content: "Where is my order?" },
     { role: "assistant", content: "I've passed this on.\n\nIt ships tomorrow." },
   ]);
+});
+
+test("articles are split into sentence-sized citable units", () => {
+  const body = "Orders ship within 2 business days. Express costs 15 dollars.\n\nLeave 1.5 m in front. E1 means a wheel is stuck.";
+  assert.deepEqual(citableUnits(body), [
+    "Orders ship within 2 business days.",
+    "Express costs 15 dollars.",
+    "Leave 1.5 m in front.",
+    "E1 means a wheel is stuck.",
+  ]);
+});
+
+test("gaps left by a dropped quotation are tidied", () => {
+  assert.equal(tidy("Shipping is free.   Refunds take a week. \n\n "), "Shipping is free. Refunds take a week.");
 });

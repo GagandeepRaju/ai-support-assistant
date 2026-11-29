@@ -162,7 +162,9 @@ export function ChatWidget() {
           <article key={message.id ?? `new-${index}`} className={`bubble bubble-${message.role}`}>
             <p className="bubble-who">{SPEAKER[message.role]}</p>
             <p className="bubble-text">
-              {message.content.trimEnd() || <span className="typing">Writing a reply…</span>}
+              {message.content.replace(/[ \t]{2,}/g, " ").trimEnd() || (
+                <span className="typing">Writing a reply…</span>
+              )}
             </p>
             {message.sources.length > 0 && (
               <p className="bubble-sources">

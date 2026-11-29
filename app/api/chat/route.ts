@@ -3,10 +3,12 @@ import {
   SYSTEM_PROMPT,
   buildHistory,
   buildSearchResults,
+  citableUnits,
   foldAnswer,
   handoffTool,
   type Passage,
   type StreamEvent,
+  tidy,
 } from "@/lib/answer";
 import { config } from "@/lib/config";
 import {
@@ -100,7 +102,7 @@ async function answer(
   const passages: Passage[] = articles.map((article) => ({
     id: article.id,
     title: article.title,
-    paragraphs: article.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    paragraphs: citableUnits(article.body),
   }));
 
   const client = new Anthropic({
@@ -145,7 +147,7 @@ async function answer(
     reply = "Sorry, I couldn't write a reply to that. Please try asking again.";
     send({ type: "text", text: reply });
   }
-  reply = reply.trim();
+  reply = tidy(reply);
   if (sources.length) send({ type: "sources", sources });
   await addMessage(conversationId, "assistant", reply, sources);
   if (handoffReason) {
