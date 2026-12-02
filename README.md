@@ -158,3 +158,7 @@ tests/                     Unit tests for answer.ts and http.ts
 - Search is keyword-based. For a large or multilingual knowledge base, add
   vector search (pgvector) alongside it.
 - The rate limiter is in memory, which suits a single instance.
+
+## License
+
+Released under the [MIT License](LICENSE).
