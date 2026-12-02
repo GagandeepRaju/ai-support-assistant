@@ -9,6 +9,8 @@ PostgreSQL and Claude.
 **Live demo:** <https://gagan.mmigm.com/support> (a fictional company; chat as
 a customer, then answer as a guest agent from any browser)
 
+![The help centre of the fictional company, with the support assistant's chat open](docs/help-centre.jpg)
+
 ## Features
 
 - **Answers grounded in help articles.** The assistant replies only from the
